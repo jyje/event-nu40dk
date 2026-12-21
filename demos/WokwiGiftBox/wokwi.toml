@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+firmware = "build/WokwiGiftBox.ino.hex"
+elf = "build/WokwiGiftBox.ino.elf"
