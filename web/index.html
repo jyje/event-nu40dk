@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101126">
+  <title>Santa Cat Radio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="remote">
+    <header>
+      <h1>Santa Cat <em>Radio</em></h1>
+      <p>NU-40 DK 크리스마스 노래방 리모컨</p>
+    </header>
+
+    <div class="device">
+      <div class="connection">
+        <span id="connection-state" class="indicator" data-connected="false">연결 안 됨</span>
+        <button id="connect" type="button">블루투스 연결</button>
+      </div>
+
+      <figure class="display">
+        <img src="santa-cat.svg" alt="눈 내리는 달밤에 빨간 털실 공을 톡톡 치는 하얀 산타 고양이" width="640" height="300">
+        <figcaption>
+          <span aria-hidden="true">♫</span>
+          <strong id="now-playing" aria-live="polite">대기 중</strong>
+        </figcaption>
+      </figure>
+
+      <section aria-labelledby="track-heading">
+        <h2 id="track-heading">곡 선택</h2>
+        <div class="tracks">
+          <button type="button" data-song="1" aria-pressed="false" disabled><span>B0</span> 징글벨</button>
+          <button type="button" data-song="2" aria-pressed="false" disabled><span>B1</span> We Wish You a Merry Christmas</button>
+          <button type="button" data-song="3" aria-pressed="false" disabled><span>B2</span> Joy to the World</button>
+          <button type="button" data-song="4" aria-pressed="false" disabled><span>B3</span> 냥캣 <small>반복</small></button>
+        </div>
+      </section>
+      <button id="stop" type="button" disabled><span aria-hidden="true">■</span> 정지</button>
+      <div class="volume">
+        <label for="volume">부저 음량</label>
+        <output id="volume-value" for="volume">-</output>
+        <input id="volume" type="range" min="0" max="100" step="1" value="100" disabled>
+        <span>음소거</span>
+        <span>최대</span>
+      </div>
+      <p id="message" role="status">블루투스를 켜고 연결 목록에서 Santa Cat을 선택하세요.</p>
+    </div>
+  </main>
+</body>
+</html>

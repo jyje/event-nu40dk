@@ -1,7 +1,8 @@
 #include <Arduino.h>
+#include <HardwarePWM.h>
 #include <U8g2lib.h>
-#include <string.h>
-#include "face_bitmap.h"
+#include "SantaCat.h"
+#include "KaraokeBle.h"
 
 // NU40DK pin numbers are the nRF52840 GPIO numbers for port 0.
 // Probed on the connected board: 0x3C ACKs only with this wiring.
@@ -10,7 +11,6 @@ constexpr uint8_t OLED_SDA = 28;  // P0.28
 constexpr uint8_t BUZZER   = 4;   // P0.04, KY-006 S pin
 constexpr uint8_t BUTTONS[] = {11, 12, 24, 25}; // Four user buttons; reset is separate
 constexpr uint8_t NYAN_BUTTON = 3;
-constexpr uint32_t SECONDS_PER_DAY = 24UL * 60 * 60;
 
 // Software I2C avoids the NU40DK Wire driver's unbounded wait on a stalled bus.
 U8G2_SSD1306_128X64_NONAME_F_SW_I2C oled(U8G2_R0, OLED_SCL, OLED_SDA, U8X8_PIN_NONE);
@@ -97,7 +97,12 @@ const Carol carols[] = {
 constexpr uint8_t CAROL_COUNT = sizeof(carols) / sizeof(carols[0]);
 
 bool playing = false;
+bool bleReady = false;
 bool noteSounding = false;
+bool buzzerReady = false;
+uint8_t volumeLevel = MAX_VOLUME;
+constexpr uint32_t BUZZER_PWM_OWNER = 0x42555A5A;
+constexpr uint32_t BUZZER_PWM_CLOCK = 4000000;  // 16 MHz divided by four
 uint8_t activeCarol = 0;
 size_t noteIndex = 0;
 uint32_t noteStarted = 0;
@@ -107,80 +112,44 @@ bool heartbeatOn = false;
 bool rawButton[CAROL_COUNT] = {HIGH, HIGH, HIGH, HIGH};
 bool stableButton[CAROL_COUNT] = {HIGH, HIGH, HIGH, HIGH};
 uint32_t changedAt[CAROL_COUNT] = {};
-uint32_t clockSeconds = 0;
-uint32_t clockTick = 0;
-char clockCommand[10];
-size_t clockCommandLength = 0;
-bool clockCommandTooLong = false;
-
-void updateClock(uint32_t now) {
-  const uint32_t elapsedSeconds = (now - clockTick) / 1000;
-  clockTick += elapsedSeconds * 1000;
-  clockSeconds = (clockSeconds + elapsedSeconds) % SECONDS_PER_DAY;
-}
-
-bool setClock(uint32_t now) {
-  if (clockCommandTooLong || clockCommandLength != sizeof(clockCommand) ||
-      memcmp(clockCommand, "TIME ", 5) != 0 || clockCommand[7] != ':') {
-    return false;
-  }
-  constexpr uint8_t digitIndices[] = {5, 6, 8, 9};
-  for (uint8_t index : digitIndices) {
-    if (clockCommand[index] < '0' || clockCommand[index] > '9') {
-      return false;
-    }
-  }
-  const uint8_t hour = (clockCommand[5] - '0') * 10 + (clockCommand[6] - '0');
-  const uint8_t minute = (clockCommand[8] - '0') * 10 + (clockCommand[9] - '0');
-  if (hour >= 24 || minute >= 60) {
-    return false;
-  }
-  clockSeconds = (hour * 60UL + minute) * 60;
-  clockTick = now;
-  return true;
-}
-
-void readClockCommand(uint32_t now) {
-  while (Serial.available() > 0) {
-    const int character = Serial.read();
-    if (character == '\n') {
-      if (clockCommandLength > 0) {
-        Serial.println(setClock(now) ? "Clock set" : "Use TIME HH:MM (00:00 to 23:59)");
-      }
-      clockCommandLength = 0;
-      clockCommandTooLong = false;
-    } else if (character != '\r') {
-      if (clockCommandLength < sizeof(clockCommand)) {
-        clockCommand[clockCommandLength++] = static_cast<char>(character);
-      } else {
-        clockCommandTooLong = true;
-      }
-    }
-  }
-}
 
 const Carol &carol() { return carols[activeCarol]; }
 const Note &currentNote() { return carol().notes[noteIndex]; }
 
+void updateBuzzer() {
+  if (!buzzerReady) return;
+  if (!noteSounding || volumeLevel == 0) {
+    HwPWM2.stop();
+    digitalWrite(BUZZER, LOW);
+    return;
+  }
+
+  // Transpose each melody as a unit toward the KY-006's 1.5–2.5 kHz band.
+  // The first three songs start lower than Nyan Cat, so use different ratios.
+  const uint16_t frequency = currentNote().hz * 3;
+  const uint16_t buzzerHz = activeCarol == NYAN_BUTTON ? (frequency + 1) / 2 : frequency;
+  const uint16_t period = BUZZER_PWM_CLOCK / buzzerHz;
+  // At 100%, a 50% duty cycle gives the strongest fundamental at GPIO voltage.
+  const uint16_t pulse = uint32_t(period) * volumeLevel / (2 * MAX_VOLUME);
+  HwPWM2.stop();
+  HwPWM2.setMaxValue(period);
+  HwPWM2.writePin(BUZZER, pulse);
+}
+
 void startNote(uint32_t now) {
   noteStarted = now;
   noteSounding = currentNote().hz != 0;
-  if (noteSounding) {
-    tone(BUZZER, currentNote().hz);
-  } else {
-    noTone(BUZZER);
-  }
+  updateBuzzer();
 }
 
 void stopSong() {
   playing = false;
-  noTone(BUZZER);
   noteSounding = false;
+  updateBuzzer();
   noteIndex = 0;
 }
 
 void startSong(uint8_t selected, uint32_t now) {
-  noTone(BUZZER);
   activeCarol = selected;
   noteIndex = 0;
   playing = true;
@@ -210,8 +179,8 @@ void updateSong(uint32_t now) {
   uint32_t elapsed = now - noteStarted;
   uint16_t gap = activeCarol == NYAN_BUTTON ? 8 : (note.ms > 180 ? 35 : 20);
   if (noteSounding && elapsed >= note.ms - gap) {
-    noTone(BUZZER);
     noteSounding = false;
+    updateBuzzer();
   }
   if (elapsed < note.ms) return;
   if (++noteIndex == carol().count) {
@@ -246,18 +215,8 @@ void drawTree(uint8_t x, uint8_t y) {
 void drawScreen(uint32_t now) {
   oled.clearBuffer();
   if (!playing) {
-    oled.drawBox(0, 0, 128, 64); // White background on the monochrome OLED
-    oled.setDrawColor(0);
-    const uint8_t hours = clockSeconds / 3600;
-    const uint8_t minutes = (clockSeconds / 60) % 60;
-    const char timeText[] = {
-      char('0' + hours / 10), char('0' + hours % 10), ':',
-      char('0' + minutes / 10), char('0' + minutes % 10), '\0',
-    };
-    oled.setFont(u8g2_font_logisoso18_tn);
-    oled.drawStr((128 - oled.getStrWidth(timeText)) / 2, 21, timeText);
-    oled.drawXBMP(12, 23, FACE_WIDTH, FACE_HEIGHT, faceBitmap);
-    oled.setDrawColor(1);
+    drawSnow(now);
+    drawSantaCat(oled, now);
   } else {
     drawSnow(now);
     oled.drawFrame(0, 0, 128, 64);
@@ -302,18 +261,18 @@ void setup() {
   for (uint8_t i = 0; i < CAROL_COUNT; ++i) pinMode(BUTTONS[i], INPUT_PULLUP);
   pinMode(BUZZER, OUTPUT);
   digitalWrite(BUZZER, LOW);
+  buzzerReady = HwPWM2.takeOwnership(BUZZER_PWM_OWNER) && HwPWM2.addPin(BUZZER);
+  if (buzzerReady) HwPWM2.setClockDiv(PWM_PRESCALER_PRESCALER_DIV_4);
   oled.setI2CAddress(0x3C << 1);
   oled.begin();
   Serial.println("Christmas karaoke ready: B0-B3 = P0.11/P0.12/P0.24/P0.25");
-  Serial.println("Set the clock with TIME HH:MM");
-  clockTick = millis();
-  drawScreen(clockTick);
+  bleReady = beginKaraokeBle();
+  Serial.println(bleReady ? "BLE remote ready: Santa Cat" : "BLE initialization failed");
+  drawScreen(millis());
 }
 
 void loop() {
   uint32_t now = millis();
-  updateClock(now);
-  readClockCommand(now);
   if (now - lastHeartbeat >= 500) {
     lastHeartbeat = now;
     heartbeatOn = !heartbeatOn;
@@ -322,6 +281,25 @@ void loop() {
   }
   updateButton(now);
   updateSong(now);
+  if (bleReady) {
+    const uint8_t level = takeVolumeCommand();
+    if (level <= MAX_VOLUME && level != volumeLevel) {
+      volumeLevel = level;
+      updateBuzzer();
+    }
+    const uint8_t command = takeSongCommand();
+    if (command == 0 && playing) {
+      stopSong();
+    } else if (command > 0 && command <= CAROL_COUNT) {
+      startSong(command - 1, now);
+    }
+    static uint8_t previousState = 0;
+    const uint8_t state = playing ? activeCarol + 1 : 0;
+    if (state != previousState) {
+      publishSongState(state);
+      previousState = state;
+    }
+  }
   if (now - lastFrame >= 75) {
     lastFrame = now;
     drawScreen(now);

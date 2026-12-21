@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" fill="#fff">
+<style>
+@keyframes roll{0%,100%{transform:translate(404px,237px)}12%{transform:translate(455px,209px)}25%{transform:translate(506px,237px)}50%{transform:translate(551px,237px)}85%{transform:translate(449px,237px)}}
+@keyframes spin{50%{transform:rotate(325deg)}}
+@keyframes tap{0%,100%{transform:translate(14px,7px)}10%,85%{transform:translate(-7px,-3px)}}
+@keyframes tilt{50%{transform:rotate(7deg) translateY(5px)}}
+@keyframes look{50%{transform:translateX(7px)}}
+@keyframes blink{0%,55%,60%,100%{transform:scaleY(1)}57%{transform:scaleY(.07)}}
+@keyframes flick{50%{transform:rotate(-19deg)}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes snowfall{to{transform:translate(12px,80px)}}
+#ball{animation:roll 4.2s linear infinite;transform:translate(450px,237px)}
+#thread{animation:spin 4.2s ease-in-out infinite}
+#paw{animation:tap 4.2s ease infinite}
+#head{animation:tilt 4.2s ease-in-out infinite;transform-origin:300px 200px}
+#eyes{animation:blink 4.2s infinite;transform-origin:300px 159px}
+#gaze{animation:look 4.2s infinite}
+#tail{animation:flick 2.1s ease-in-out infinite;transform-origin:175px 225px}
+#stars{animation:twinkle 2.1s infinite}
+#snow{animation:snowfall 5s linear infinite}
+@media(prefers-reduced-motion:reduce){g{animation:none!important}}
+</style>
+<defs>
+ <radialGradient id="sky"><stop stop-color="#424478"/><stop offset="1" stop-color="#171938"/></radialGradient>
+ <linearGradient id="fur" x2="0" y2="1"><stop offset=".66" stop-color="#fffefa"/><stop offset="1" stop-color="#d6dafa"/></linearGradient>
+ <path id="star" d="M0 -10Q1 -1 8 0Q1 1 0 10Q-1 1 -8 0Q-1 -1 0 -10" fill="#ffe8a2"/>
+ <pattern id="flakes" width="120" height="80" patternUnits="userSpaceOnUse" patternTransform="skewX(8.53)">
+  <circle cx="7" cy="53" r="2"/><circle cx="72" cy="20" r="1.3"/><circle cx="110" cy="39" r="1"/><circle cx="54" cy="67" r="1.5"/>
+ </pattern>
+ <path id="pine" d="M0 0l-22 51h10l-20 36h64L12 51h10Z"/>
+</defs>
+<ellipse cx="310" cy="207" rx="440" ry="262" fill="url(#sky)"/>
+<circle cx="527" cy="65" r="53" fill="#ffe8a2" opacity=".04"/>
+<path fill="#ffedb2" d="M533 30a35 35 0 1 0 26 51a34 34 0 0 1-26-51"/>
+<g id="stars"><use href="#star" x="80" y="66"/><use href="#star" x="190" y="106"/><use href="#star" x="432" y="64"/><use href="#star" x="580" y="136"/></g>
+<use href="#star" x="149" y="34"/><use href="#star" x="462" y="155"/>
+<g fill="#414570"><use href="#pine" x="44" y="136"/><use href="#pine" x="79" y="172"/><use href="#pine" x="604" y="132"/><use href="#pine" x="550" y="165"/></g>
+<path fill="#565988" d="M0 206Q81 217 216 202T640 207V300H0"/>
+<path fill="#8488b9" d="M0 246Q75 212 253 232T640 217V300H0"/>
+<g id="snow" opacity=".8"><path fill="url(#flakes)" d="M-20 -80h680v365h-680z"/></g>
+<ellipse cx="287" cy="255" rx="183" ry="15" fill="#606398"/>
+<g id="tail"><path d="M181 228Q102 221 125 163" fill="none" stroke="#eaebff" stroke-width="35" stroke-linecap="round"/></g>
+<ellipse cx="215" cy="204" rx="79" ry="54" fill="url(#fur)"/>
+<ellipse cx="193" cy="240" rx="34" ry="18" fill="url(#fur)"/>
+<path fill="#ec3959" d="M229 176q-50 6-62 42l22-5 7 12q10-31 53-31Z"/>
+<rect x="214" y="186" width="139" height="48" rx="24" fill="#ce284b"/>
+<circle cx="286" cy="232" r="14" fill="#ffca5a"/><path d="M275 230h22m-11 5v10" stroke="#99502b" stroke-width="3"/>
+<ellipse cx="244" cy="241" rx="31" ry="19" fill="url(#fur)"/>
+<g id="paw"><ellipse cx="343" cy="229" rx="30" ry="22" fill="url(#fur)"/><g fill="#ffaebb"><ellipse cx="358" cy="232" rx="8" ry="7"/><circle cx="348" cy="220" r="3"/><circle cx="358" cy="217" r="3"/><circle cx="366" cy="222" r="3"/></g></g>
+<g id="head">
+ <path fill="url(#fur)" d="M212 122Q195 45 216 62L267 91H327L374 62Q392 51 378 124C422 238 181 244 212 122Z"/>
+ <path fill="#ffbac7" d="M222 116l-6-40 34 24M343 99l30-23-4 39"/>
+ <path fill="#f44059" d="M239 91Q262 2 221 43Q272-8 314 34L355 91Z"/>
+ <path fill="#ca2543" d="M225 40Q262 14 280 45Q256 33 245 67Z"/>
+ <circle cx="224" cy="45" r="17"/>
+ <rect x="229" y="78" width="132" height="29" rx="15" fill="url(#fur)"/>
+ <g id="gaze"><g id="eyes">
+ <g fill="#24203a"><ellipse cx="269" cy="159" rx="13" ry="16"/><ellipse cx="344" cy="159" rx="13" ry="16"/></g>
+ <circle cx="265" cy="153" r="5"/><circle cx="340" cy="153" r="5"/><circle cx="274" cy="165" r="2.5"/><circle cx="349" cy="165" r="2.5"/>
+ </g></g>
+ <g fill="#ffafbf"><ellipse cx="245" cy="177" rx="13" ry="7"/><ellipse cx="365" cy="177" rx="12" ry="7"/></g>
+ <path d="M296 179q4 9 11 0q6 9 11 0" fill="none" stroke="#32253d" stroke-width="4" stroke-linecap="round"/>
+ <path fill="#f58499" d="M301 171q6-4 12 0l-6 7Z"/>
+ <path d="M228 159l-29-6m29 16-26 4m174-14 23-7m-22 16 22 3" stroke="#d4d4f5" stroke-width="4" stroke-linecap="round"/>
+</g>
+<path d="M384 269q37 13 69-3t84-9" stroke="#ff748a" fill="none" stroke-width="4"/>
+<g id="ball"><g id="thread">
+ <circle r="28" fill="#ea375a"/>
+ <path fill="none" stroke="#ff91a1" stroke-width="4" stroke-linecap="round" d="M-24 2Q-6-1 4-24M-23 11Q4 3 13-20M-20 17Q13 9 20-13M-14 16l9 8m1-12 13 10M5 7l14 10M13 1l10 8M-22-9l8 4m-3-12 9 6"/>
+</g></g>
+</svg>
