@@ -27,7 +27,7 @@ Das Numinous와 NUCODE가 함께하는 피지컬 AI 크리스마스 선물 만�
 
 [크리스마스 노래방 스케치](src/ChristmasKaraoke/ChristmasKaraoke.ino)를 업로드하고 저장소 루트에서 `python3 -m http.server 8765 --bind 127.0.0.1 --directory web`을 실행합니다. [Chrome에서 리모컨을 열고](http://127.0.0.1:8765/) **Santa Cat**에 연결하세요.
 
-<img src="docs/assets/santa-cat-radio.png" width="420" alt="NU-40 DK와 연결된 Santa Cat Radio의 곡 선택 및 음량 조절 화면" />
+<img src="docs/assets/santa-cat-radio.png" width="420" alt="Santa Cat Radio의 블루투스 연결 버튼, Joy to the World 곡 버튼, 음량 슬라이더" />
 
 ## 만들 작품
 

@@ -27,7 +27,7 @@ Control song playback and buzzer volume on the NU-40 DK over Bluetooth.
 
 Upload the [Christmas Karaoke sketch](src/ChristmasKaraoke/ChristmasKaraoke.ino), run `python3 -m http.server 8765 --bind 127.0.0.1 --directory web` from the repository root, then [open the remote in Chrome](http://127.0.0.1:8765/) and connect to **Santa Cat**.
 
-<img src="docs/assets/santa-cat-radio.png" width="420" alt="Santa Cat Radio connected to the NU-40 DK, showing the song and volume controls" />
+<img src="docs/assets/santa-cat-radio.png" width="420" alt="Santa Cat Radio showing the Bluetooth connection button, Joy to the World, and the volume slider" />
 
 ## What you'll build
 
