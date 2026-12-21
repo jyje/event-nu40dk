@@ -16,9 +16,18 @@ Physical AI Christmas Gift workshop with Das Numinous and NUCODE
 - [Workshop schedule](#workshop-schedule)
 - [Arduino setup](docs/SETUP.md)
 - [Wokwi gift box preflight](docs/WOKWI.md)
+- [Santa Cat Radio](#santa-cat-radio)
 - [NUCODE board guide (Korean)](docs/NU40_DK_AI_Knowledge_Guide_ko.md)
 
 [Event page](https://luma.com/das-u4cy) · [Workshop log (Korean)](WORKSHOP.md)
+
+## Santa Cat Radio
+
+Control song playback and buzzer volume on the NU-40 DK over Bluetooth.
+
+Upload the [Christmas Karaoke sketch](src/ChristmasKaraoke/ChristmasKaraoke.ino), run `python3 -m http.server 8765 --bind 127.0.0.1 --directory web` from the repository root, then [open the remote in Chrome](http://127.0.0.1:8765/) and connect to **Santa Cat**.
+
+<img src="docs/assets/santa-cat-radio.png" width="420" alt="Santa Cat Radio connected to the NU-40 DK, showing the song and volume controls" />
 
 ## What you'll build
 

@@ -16,9 +16,18 @@ Das Numinous와 NUCODE가 함께하는 피지컬 AI 크리스마스 선물 만�
 - [행사 일정](#행사-일정)
 - [Arduino 설치](docs/SETUP-ko.md)
 - [Wokwi 선물상자 사전 데모](docs/WOKWI-ko.md)
+- [Santa Cat Radio](#santa-cat-radio)
 - [NUCODE 보드 가이드](docs/NU40_DK_AI_Knowledge_Guide_ko.md)
 
 [행사 페이지](https://luma.com/das-u4cy) · [실습 기록](WORKSHOP.md)
+
+## Santa Cat Radio
+
+블루투스로 NU-40 DK의 곡 재생과 부저 음량을 조절합니다.
+
+[크리스마스 노래방 스케치](src/ChristmasKaraoke/ChristmasKaraoke.ino)를 업로드하고 저장소 루트에서 `python3 -m http.server 8765 --bind 127.0.0.1 --directory web`을 실행합니다. [Chrome에서 리모컨을 열고](http://127.0.0.1:8765/) **Santa Cat**에 연결하세요.
+
+<img src="docs/assets/santa-cat-radio.png" width="420" alt="NU-40 DK와 연결된 Santa Cat Radio의 곡 선택 및 음량 조절 화면" />
 
 ## 만들 작품
 
