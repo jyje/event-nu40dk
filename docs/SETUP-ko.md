@@ -13,6 +13,17 @@
 2. **Boards Manager**에서 `NUCODE`를 검색해 **NUBoards nRF52 by NUCODE** 1.0.1 이상을 설치합니다. 이 프로젝트는 1.0.2로 검증했습니다.
 3. [NU40DKBlink.ino](../demos/NU40DKBlink/NU40DKBlink.ino)를 엽니다. **도구 > 보드 > NUBoards nRF52 > NU40DK nRF52840**을 선택하고 **Verify**를 누릅니다. 보드나 포트 없이 컴파일할 수 있습니다.
 
+## OLED 스케치 라이브러리 설치
+
+Arduino IDE의 **Library Manager**에서 Verify할 스케치에 필요한 라이브러리를 설치합니다.
+
+| 스케치 | 라이브러리 |
+| --- | --- |
+| [크리스마스 노래방](../src/ChristmasKaraoke/ChristmasKaraoke.ino) | **U8g2**. Bluefruit BLE 라이브러리는 NUBoards nRF52 패키지에 포함되어 있습니다. |
+| [산타 고양이 시계](../src/SantaCatClock/SantaCatClock.ino) | **Adafruit SSD1306**, **Adafruit GFX Library**, **Adafruit BusIO**. |
+
+Blink는 보드 패키지만 사용합니다. Arduino Uno 시뮬레이션에서 Wokwi는 [선물상자 라이브러리 목록](../demos/WokwiGiftBox/libraries.txt)을 읽습니다.
+
 ## 현장에서 실행
 
 1. USB 데이터 케이블을 연결하고 **도구 > 포트**에서 보드 포트를 선택합니다.

@@ -13,6 +13,17 @@
 2. In **Boards Manager**, search for `NUCODE` and install **NUBoards nRF52 by NUCODE** 1.0.1 or later. This project was verified with 1.0.2.
 3. Open [NU40DKBlink.ino](../demos/NU40DKBlink/NU40DKBlink.ino). Select **Tools > Board > NUBoards nRF52 > NU40DK nRF52840**, then click **Verify**. You can compile without connecting a board or selecting a port.
 
+## Install libraries for the OLED sketches
+
+In Arduino IDE's **Library Manager**, install the libraries for the sketch you want to verify.
+
+| Sketch | Libraries |
+| --- | --- |
+| [Christmas Karaoke](../src/ChristmasKaraoke/ChristmasKaraoke.ino) | **U8g2**. The NUBoards nRF52 package supplies the Bluefruit BLE library. |
+| [Santa Cat Clock](../src/SantaCatClock/SantaCatClock.ino) | **Adafruit SSD1306**, with **Adafruit GFX Library** and **Adafruit BusIO**. |
+
+Blink uses the board package alone. For the Arduino Uno simulation, Wokwi reads the [gift box library list](../demos/WokwiGiftBox/libraries.txt).
+
 ## At the workshop
 
 1. Connect the board with a USB data cable and select its port under **Tools > Port**.

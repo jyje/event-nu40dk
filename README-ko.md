@@ -26,4 +26,8 @@ Das Numinous와 NUCODE가 함께 진행한 피지컬 AI 크리스마스 워크�
 
 [크리스마스 노래방 스케치](src/ChristmasKaraoke/ChristmasKaraoke.ino)를 업로드하고 저장소 루트에서 `python3 -m http.server 8765 --bind 127.0.0.1 --directory web`을 실행합니다. [Chrome에서 리모컨을 열고](http://127.0.0.1:8765/) **Santa Cat**에 연결하세요.
 
-<img src="docs/assets/santa-cat-radio.png" width="420" alt="Santa Cat Radio의 블루투스 연결 버튼, Joy to the World 곡 버튼, 음량 슬라이더" />
+<img src="web/santa-cat.svg" width="420" alt="산타 고양이 대기 화면" />
+
+## 라이선스
+
+이 프로젝트의 자체 코드는 [MIT 라이선스](LICENSE)를 따릅니다. 외부 문서, 로고, 음악, 라이브러리에는 각각의 조건이 적용됩니다.

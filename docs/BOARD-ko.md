@@ -5,7 +5,7 @@
 | 기능 | 보드 자원 | 활용 예 |
 | --- | --- | --- |
 | 프로세서와 메모리 | Nordic nRF52840, 64 MHz Arm Cortex-M4F, 플래시 1 MB, RAM 256 KB. Arduino에서는 블루투스 스택과 부트로더가 일부 공간을 사용합니다. | [Nordic nRF52840 사양](https://www.nordicsemi.com/products/nrf52840) |
-| 온보드 LED와 버튼 | P0.13~P0.16에 LED 4개, P0.11·P0.12·P0.24·P0.25에 사용자 버튼 4개가 있습니다. | [Blink](../demos/NU40DKBlink/NU40DKBlink.ino)로 LED를 확인합니다. Santa Cat Radio는 버튼 4개를 곡 제어에 사용합니다. |
+| 온보드 LED와 버튼 | P0.13~P0.16에 LED 4개, P0.11·P0.12·P0.24·P0.25에 사용자 버튼 4개가 있습니다. | [Blink](../demos/NU40DKBlink/NU40DKBlink.ino)로 LED를 확인합니다. Santa Cat Radio는 B0~B2를 곡 제어에 사용합니다. |
 | USB와 디버깅 | USB 데이터 연결로 펌웨어를 올리고 시리얼 로그를 읽을 수 있습니다. SWD 헤더에 디버거를 연결할 수 있습니다. | [Arduino 설정](SETUP-ko.md)과 [NUCODE 보드 안내](https://nucode.gitbook.io/nuseries/dks/nu-40-dk) |
 | 블루투스 저전력 | BLE 주변 장치로 동작하면서 연결한 기기와 명령과 상태를 주고받을 수 있습니다. | [Santa Cat Radio](../README-ko.md#santa-cat-radio)는 BLE를 통해 곡을 선택하거나 정지하고, 재생 상태를 확인하고 부저 음량을 조절합니다. |
 | 센서·디스플레이 연결 | GPIO, 12비트 ADC, PWM, I²C, SPI, UART를 제공합니다. 기본 I²C/Qwiic 핀은 P0.26(SDA), P0.27(SCL)입니다. | I²C 센서나 디스플레이를 붙일 수 있습니다. 노래방 스케치는 별도 핀에 소프트웨어 I²C를 구성합니다. |
