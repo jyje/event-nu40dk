@@ -9,8 +9,7 @@
 constexpr uint8_t OLED_SCL = 3;   // P0.03
 constexpr uint8_t OLED_SDA = 28;  // P0.28
 constexpr uint8_t BUZZER   = 4;   // P0.04, KY-006 S pin
-constexpr uint8_t BUTTONS[] = {11, 12, 24, 25}; // Four user buttons; reset is separate
-constexpr uint8_t NYAN_BUTTON = 3;
+constexpr uint8_t BUTTONS[] = {11, 12, 24}; // B0-B2
 
 // Software I2C avoids the NU40DK Wire driver's unbounded wait on a stalled bus.
 U8G2_SSD1306_128X64_NONAME_F_SW_I2C oled(U8G2_R0, OLED_SCL, OLED_SDA, U8X8_PIN_NONE);
@@ -67,21 +66,6 @@ const char *const wishLyrics[] = {
   "메리 크리스마스", "행복한 성탄절", "모두 함께 노래해", "새해도 행복해"
 };
 
-// Nyan Cat hook, transposed up an octave for the piezo.
-// Reference: https://hackaday.io/project/7860-nyan-board/log/25930-melody
-constexpr uint16_t B5 = 988, CS6 = 1109, D6 = 1175, DS6 = 1245, FS6 = 1480, GS6 = 1661;
-constexpr uint16_t NYAN_STEP = 94;
-const Note nyanCat[] = {
-  {FS6,NYAN_STEP*2,0},{GS6,NYAN_STEP*2,0},{DS6,NYAN_STEP,0},{DS6,NYAN_STEP,0},
-  {0,NYAN_STEP,0},{B5,NYAN_STEP,0},{D6,NYAN_STEP,0},{CS6,NYAN_STEP,0},
-  {B5,NYAN_STEP,0},{0,NYAN_STEP,0},{B5,NYAN_STEP*2,0},{CS6,NYAN_STEP*2,0},
-  {D6,NYAN_STEP*2,1},{D6,NYAN_STEP,1},{CS6,NYAN_STEP,1},{B5,NYAN_STEP,1},
-  {CS6,NYAN_STEP,1},{DS6,NYAN_STEP,1},{FS6,NYAN_STEP,1},{GS6,NYAN_STEP,1},
-  {DS6,NYAN_STEP,1},{FS6,NYAN_STEP,1},{CS6,NYAN_STEP,1},{DS6,NYAN_STEP,1},
-  {B5,NYAN_STEP,1},{CS6,NYAN_STEP,1},{B5,NYAN_STEP,1},
-};
-const char *const nyanCaptions[] = {"무지개 고양이", "다시 누르면 멈춰요"};
-
 struct Carol {
   const Note *notes;
   size_t count;
@@ -91,10 +75,10 @@ struct Carol {
 const Carol carols[] = {
   {jingleBells, sizeof(jingleBells)/sizeof(Note), jingleLyrics, "JINGLE BELLS"},
   {weWishYou, sizeof(weWishYou)/sizeof(Note), wishLyrics, "WE WISH YOU"},
-  {joyToWorld, sizeof(joyToWorld)/sizeof(Note), joyLyrics, "JOY TO WORLD"},
-  {nyanCat, sizeof(nyanCat)/sizeof(Note), nyanCaptions, "NYAN CAT"}
+  {joyToWorld, sizeof(joyToWorld)/sizeof(Note), joyLyrics, "JOY TO WORLD"}
 };
-constexpr uint8_t CAROL_COUNT = sizeof(carols) / sizeof(carols[0]);
+static_assert(sizeof(carols) / sizeof(carols[0]) == CAROL_COUNT, "One entry per BLE song");
+static_assert(sizeof(BUTTONS) / sizeof(BUTTONS[0]) == CAROL_COUNT, "One button per song");
 
 bool playing = false;
 bool bleReady = false;
@@ -109,8 +93,8 @@ uint32_t noteStarted = 0;
 uint32_t lastFrame = 0;
 uint32_t lastHeartbeat = 0;
 bool heartbeatOn = false;
-bool rawButton[CAROL_COUNT] = {HIGH, HIGH, HIGH, HIGH};
-bool stableButton[CAROL_COUNT] = {HIGH, HIGH, HIGH, HIGH};
+bool rawButton[CAROL_COUNT] = {HIGH, HIGH, HIGH};
+bool stableButton[CAROL_COUNT] = {HIGH, HIGH, HIGH};
 uint32_t changedAt[CAROL_COUNT] = {};
 
 const Carol &carol() { return carols[activeCarol]; }
@@ -124,11 +108,8 @@ void updateBuzzer() {
     return;
   }
 
-  // Transpose each melody as a unit toward the KY-006's 1.5–2.5 kHz band.
-  // The first three songs start lower than Nyan Cat, so use different ratios.
-  const uint16_t frequency = currentNote().hz * 3;
-  const uint16_t buzzerHz = activeCarol == NYAN_BUTTON ? (frequency + 1) / 2 : frequency;
-  const uint16_t period = BUZZER_PWM_CLOCK / buzzerHz;
+  // Transpose the carols toward the KY-006's 1.5–2.5 kHz band.
+  const uint16_t period = BUZZER_PWM_CLOCK / (currentNote().hz * 3);
   // At 100%, a 50% duty cycle gives the strongest fundamental at GPIO voltage.
   const uint16_t pulse = uint32_t(period) * volumeLevel / (2 * MAX_VOLUME);
   HwPWM2.stop();
@@ -177,18 +158,15 @@ void updateSong(uint32_t now) {
   if (!playing) return;
   const Note &note = currentNote();
   uint32_t elapsed = now - noteStarted;
-  uint16_t gap = activeCarol == NYAN_BUTTON ? 8 : (note.ms > 180 ? 35 : 20);
+  const uint16_t gap = note.ms > 180 ? 35 : 20;
   if (noteSounding && elapsed >= note.ms - gap) {
     noteSounding = false;
     updateBuzzer();
   }
   if (elapsed < note.ms) return;
   if (++noteIndex == carol().count) {
-    if (activeCarol != NYAN_BUTTON) {
-      stopSong();
-      return;
-    }
-    noteIndex = 0;
+    stopSong();
+    return;
   }
   startNote(now);
 }
@@ -265,7 +243,7 @@ void setup() {
   if (buzzerReady) HwPWM2.setClockDiv(PWM_PRESCALER_PRESCALER_DIV_4);
   oled.setI2CAddress(0x3C << 1);
   oled.begin();
-  Serial.println("Christmas karaoke ready: B0-B3 = P0.11/P0.12/P0.24/P0.25");
+  Serial.println("Christmas karaoke ready: B0-B2 = P0.11/P0.12/P0.24");
   bleReady = beginKaraokeBle();
   Serial.println(bleReady ? "BLE remote ready: Santa Cat" : "BLE initialization failed");
   drawScreen(millis());

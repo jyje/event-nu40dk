@@ -13,7 +13,7 @@ std::atomic<uint8_t> pendingVolume{NO_VOLUME_COMMAND};
 std::atomic<uint8_t> pendingCommand{NO_SONG_COMMAND};
 
 void receiveCommand(uint16_t, BLECharacteristic*, uint8_t* data, uint16_t length) {
-  if (length == 1 && data[0] <= 4) {
+  if (length == 1 && data[0] <= CAROL_COUNT) {
     pendingCommand.store(data[0], std::memory_order_relaxed);
   }
 }

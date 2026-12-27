@@ -4,7 +4,7 @@ const serviceId = "b4d28df0-a7e1-4de9-9550-c6c626eab100";
 const controlId = "b4d28df0-a7e1-4de9-9550-c6c626eab101";
 const stateId = "b4d28df0-a7e1-4de9-9550-c6c626eab102";
 const volumeId = "b4d28df0-a7e1-4de9-9550-c6c626eab103";
-const titles = ["대기 중", "징글벨", "We Wish You a Merry Christmas", "Joy to the World", "냥캣"];
+const titles = ["대기 중", "징글벨", "We Wish You a Merry Christmas", "Joy to the World"];
 
 const connectButton = document.querySelector("#connect");
 const connectionText = document.querySelector("#connection-state");

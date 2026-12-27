@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+constexpr uint8_t CAROL_COUNT = 3;
 constexpr uint8_t NO_SONG_COMMAND = 0xff;
 
 constexpr uint8_t MAX_VOLUME = 100;
